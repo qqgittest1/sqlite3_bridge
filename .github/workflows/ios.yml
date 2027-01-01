@@ -4,9 +4,9 @@ on:
   workflow_call:
 
 jobs:
-  ios:
+  build-library:
     name: 'Build ios: simulator-arm64, device-arm64'
-    timeout-minutes: 30
+    timeout-minutes: 20
     runs-on: macos-15
 
     steps:

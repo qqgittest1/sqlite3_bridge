@@ -118,6 +118,6 @@ jobs:
             
             sleep 1
           done
-          cd integration_test &&
+          cd integration_test
           flutter pub get
           flutter test integration_test/load_test.dart -d linux

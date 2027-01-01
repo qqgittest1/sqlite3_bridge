@@ -89,7 +89,6 @@ jobs:
       - name: Commit and push generated files
         shell: bash
         run: |
-          set -euo pipefail
           git config user.name "github-actions-bot"
           git config user.email "github-actions-bot@noreply.local"
 
