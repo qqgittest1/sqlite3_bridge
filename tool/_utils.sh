@@ -32,6 +32,15 @@ load_library_defines() {
 
   readonly LIBRARY_DEFINES
 }
+
+# Поиск toolchain внутри android ndk каталогов со следующими приоритетами:
+#
+# - ANDROID_NDK_HOME
+# - ANDROID_NDK_PATH
+# - ANDROID_NDK_ROOT
+# - ANDROID_NDK
+# - $ANDROID_HOME/ndk/* по убыванию версий
+# - $ANDROID_SDK_ROOT/ndk/* по убыванию версий
 find_android_ndk_toolchain() {
   local host_os
   local host_arch
@@ -98,6 +107,9 @@ find_android_ndk_toolchain() {
   echo "Checked: ${ndk_candidates[*]:-none}" >&2
   return 1
 }
+
+# Поиск пути к компилятору для указанной архитектуры и API level:
+# CC="$(get_android_compiler "$TARGET_ARCH" "$ANDROID_MIN_API_LEVEL")"
 get_android_compiler() {
   local target_arch="$1"
   local min_api_level="$2"
