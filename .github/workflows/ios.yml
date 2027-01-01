@@ -1,0 +1,32 @@
+name: Build ios
+
+on:
+  workflow_call:
+
+jobs:
+  ios:
+    name: 'Build ios: simulator-arm64, device-arm64'
+    timeout-minutes: 30
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ios-simulator-arm64
+        run: bash tool/ios.sh simulator
+
+      - name: Build ios-device-arm64
+        run: bash tool/ios.sh device
+
+      - name: Upload library ios-simulator-arm64
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-arm64
+          path: prebuilt/ios/simulator/arm64
+
+      - name: Upload library ios-device-arm64
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-device-arm64
+          path: prebuilt/ios/device/arm64

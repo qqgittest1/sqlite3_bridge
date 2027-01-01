@@ -1,0 +1,23 @@
+# Единый список констант компиляции библиотеки.
+#
+# Используется скриптами:
+# - tool/_utils.sh
+# - tool/bindings.sh
+# - tool/windows.ps1
+#
+# Пустые строки и строки, начинающиеся с '#', игнорируются.
+#
+# При изменении списка опций требуется выполнить перекомпиляцию библиотек,
+# перегенерировать файл lib/api.g.dart.
+
+-DSQLITE_THREADSAFE=1
+-DSQLITE_ENABLE_API_ARMOR
+-DSQLITE_DQS=0
+-DSQLITE_SECURE_DELETE
+-DSQLITE_DEFAULT_FOREIGN_KEYS=1
+-DSQLITE_ENABLE_FTS5
+-DSQLITE_ENABLE_RTREE
+-DSQLITE_ENABLE_CARRAY
+-DSQLITE_ENABLE_COLUMN_METADATA
+-DSQLITE_ENABLE_MATH_FUNCTIONS
+-DSQLITE_ENABLE_UPDATE_DELETE_LIMIT
