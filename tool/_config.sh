@@ -22,7 +22,6 @@ readonly IOS_MIN_VERSION=15.0
 # Утилиты и LIBRARY_DEFINES
 _TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$_TOOL_DIR/_utils.sh"
-load_library_defines
 
 # Флаги компилятора для защиты исполняемого кода.
 SECURITY_CFLAGS=(

@@ -8,30 +8,34 @@ step() {
 
 # Читает константы компиляции из файла defines.txt.
 # Пустые строки и комментарии игнорируются.
+# Если файл отсутствует, то переменная LIBRARY_DEFINES будет пустой.
 load_library_defines() {
-  local tool_dir defines_file line
+  local tool_dir
+  local defines_file
+  local line
+
+  LIBRARY_DEFINES=""
 
   tool_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   defines_file="$tool_dir/defines.txt"
 
   if [[ ! -f "$defines_file" ]]; then
-    echo "Error: defines file not found: $defines_file" >&2
-    return 1
+    return 0
   fi
-
-  LIBRARY_DEFINES=()
 
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%%#*}"
     line="${line#"${line%%[![:space:]]*}"}"
     line="${line%"${line##*[![:space:]]}"}"
     if [[ -n "$line" ]]; then
-      LIBRARY_DEFINES+=("$line")
+      LIBRARY_DEFINES="$LIBRARY_DEFINES $line"
     fi
   done < "$defines_file"
 
   readonly LIBRARY_DEFINES
 }
+
+load_library_defines
 
 # Поиск toolchain внутри android ndk каталогов со следующими приоритетами:
 #
