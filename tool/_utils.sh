@@ -98,6 +98,36 @@ find_android_ndk_toolchain() {
   echo "Checked: ${ndk_candidates[*]:-none}" >&2
   return 1
 }
+get_android_compiler() {
+  local target_arch="$1"
+  local min_api_level="$2"
+  local toolchain compiler
+
+  toolchain="$(find_android_ndk_toolchain)" || return 1
+
+  case "$target_arch" in
+    arm64)
+      compiler="$toolchain/bin/aarch64-linux-android${min_api_level}-clang"
+      ;;
+    arm32)
+      compiler="$toolchain/bin/armv7a-linux-androideabi${min_api_level}-clang"
+      ;;
+    x64)
+      compiler="$toolchain/bin/x86_64-linux-android${min_api_level}-clang"
+      ;;
+    *)
+      echo "Error: Unsupported Android architecture: $target_arch" >&2
+      return 1
+      ;;
+  esac
+
+  if [[ ! -x "$compiler" ]]; then
+    echo "Error: Clang not found in the NDK toolchain: $compiler" >&2
+    return 1
+  fi
+
+  printf '%s\n' "$compiler"
+}
 
 # Читает package name из pubspec.yaml
 get_dart_package_name() {
