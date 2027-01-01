@@ -16,9 +16,9 @@ cd "$TMP_DIR"
 
 step "Configuring library..."
 echo "DEFINES:"
-printf '  %s\n' "${LIBRARY_DEFINES[@]}"
+print_library_defines
 
-CFLAGS="${LIBRARY_DEFINES[*]}" "$SRC_DIR/configure" > /dev/null
+CFLAGS="$LIBRARY_DEFINES" "$SRC_DIR/configure" > /dev/null
 
 step "Generating amalgamation files..."
 make sqlite3.c > /dev/null
@@ -32,7 +32,7 @@ cd "$PROJECT_ROOT"
 
 ARGS=()
 
-for define in "${LIBRARY_DEFINES[@]}"; do
+for define in $LIBRARY_DEFINES; do
   ARGS+=(--cflag "$define")
 done
 

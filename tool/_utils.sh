@@ -37,6 +37,15 @@ load_library_defines() {
 
 load_library_defines
 
+# Выводит список констант компиляции.
+print_library_defines() {
+  local define
+
+  for define in $LIBRARY_DEFINES; do
+    printf '  %s\n' "$define"
+  done
+}
+
 # Поиск toolchain внутри android ndk каталогов со следующими приоритетами:
 #
 # - ANDROID_NDK_HOME

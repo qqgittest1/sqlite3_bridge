@@ -36,14 +36,16 @@ function Invoke-NativeCommand {
 }
 
 # Читает список compile-опций из tool/defines.txt.
+# Пустые строки и комментарии игнорируются.
+# Если файл отсутствует или пустой, опции не переопределяются.
 function Read-LibraryDefines {
     param([Parameter(Mandatory = $true)][string]$DefinesFile)
 
+    $defines = @()
     if (-not (Test-Path -Path $DefinesFile -PathType Leaf)) {
-        throw "Library defines file not found: $DefinesFile"
+        return $defines
     }
 
-    $defines = @()
     foreach ($rawLine in Get-Content -Path $DefinesFile) {
         $line = $rawLine
         $commentIndex = $line.IndexOf('#')
@@ -55,10 +57,6 @@ function Read-LibraryDefines {
         if ($line -ne "") {
             $defines += $line
         }
-    }
-
-    if ($defines.Count -eq 0) {
-        throw "No library defines found in $DefinesFile"
     }
 
     return $defines
@@ -108,30 +106,31 @@ try {
     Set-Location $BuildDir
 
     # CCOPTS и LDOPTS - переменные Makefile.msc (sqlite). Они подставляются
-    # в команды компилятора и линкера. Для другой библиотеки эти имена могут
-    # отличаться, при этом флаги подходят любому проекту, компилируемому
-    # через msvc:
+    # в команды компилятора и линкера.
     $CCOPTS = "$OptimizationFlag /GS /guard:cf /sdl"
     $LDOPTS = "/DYNAMICBASE /NXCOMPAT /guard:cf"
 
-    Step "Building $OutputDllFileName with nmake..."
-    
-    # OPT_FEATURE_FLAGS переопределяет набор возможностей по умолчанию
-    # из Makefile.msc: остаются только опции из tool/defines.txt.
-    #
     # SQLITE3DLL задаёт имя dll, имя lib файла и имя dll, которое хранится
     # в lib файле. Это имя использует загрузчик для поиска библиотеки.
     #
-    # NO_TCL=1 отключает сборку tcl расширения sqlite, которое позволяет
-    # использовать sqlite из tcl.
-    Invoke-NativeCommand -Command "nmake.exe" -ArgumentList @(
+    # NO_TCL=1 отключает сборку tcl расширения sqlite.
+    #
+    # OPT_FEATURE_FLAGS переопределяет набор возможностей по умолчанию
+    # из Makefile.msc. Если defines.txt отсутствует, переменная не задается,
+    # и Makefile.msc использует свои значения по умолчанию.
+    $NmakeArgs = @(
         "/f", "Makefile.msc", $OutputDllFileName,
         "SQLITE3DLL=$OutputDllFileName",
-        "OPT_FEATURE_FLAGS=$Defines",
         "CCOPTS=$CCOPTS",
         "LDOPTS=$LDOPTS",
         "NO_TCL=1"
     )
+    if ($Defines -ne "") {
+        $NmakeArgs += "OPT_FEATURE_FLAGS=$Defines"
+    }
+
+    Step "Building $OutputDllFileName with nmake..."
+    Invoke-NativeCommand -Command "nmake.exe" -ArgumentList $NmakeArgs
 
     $CompiledDll = Join-Path $BuildDir $OutputDllFileName
     if (-not (Test-Path $CompiledDll)) {
