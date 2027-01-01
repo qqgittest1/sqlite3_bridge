@@ -32,6 +32,72 @@ load_library_defines() {
 
   readonly LIBRARY_DEFINES
 }
+find_android_ndk_toolchain() {
+  local host_os
+  local host_arch
+  local host_tag
+  local candidate
+  local candidate_toolchain
+  local sdk_dir
+  local ndk_dir
+  local -a ndk_candidates=()
+
+  for candidate in \
+      "${ANDROID_NDK_HOME:-}" \
+      "${ANDROID_NDK_PATH:-}" \
+      "${ANDROID_NDK_ROOT:-}" \
+      "${ANDROID_NDK:-}"; do
+    if [[ -n "$candidate" ]]; then
+      ndk_candidates+=("$candidate")
+    fi
+  done
+
+  for sdk_dir in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}"; do
+    if [[ -n "$sdk_dir" && -d "$sdk_dir/ndk" ]]; then
+      while IFS= read -r ndk_dir; do
+        ndk_candidates+=("$ndk_dir")
+      done < <(find "$sdk_dir/ndk" -mindepth 1 -maxdepth 1 -type d | sort -Vr)
+    fi
+  done
+
+  # Android toolchain хранит каталоги с компилятором внутри папок, в пути
+  # к которым есть секция HOST_TAG, обозначающая платформу, на которой
+  # запускается компилятор. Значение HOST_TAG зависит от ОС и от архитектуры
+  # процессора.
+  host_os="$(uname -s)"
+  host_arch="$(uname -m)"
+
+  # В текущий момент используется сборка только на linux, при необходимости
+  # могут быть добавлены другие платформы сборки.
+  case "$host_os" in
+    Linux)
+      case "$host_arch" in
+        x86_64)  host_tag="linux-x86_64" ;;
+        aarch64) host_tag="linux-aarch64" ;;
+        *)
+          echo "Error: Unsupported Linux architecture: $host_arch. Supported: x86_64, aarch64." >&2
+          return 1
+          ;;
+      esac
+      ;;
+    *)
+      echo "Error: Unsupported host OS: $host_os" >&2
+      return 1
+      ;;
+  esac
+
+  for candidate in ${ndk_candidates[@]+"${ndk_candidates[@]}"}; do
+    candidate_toolchain="$candidate/toolchains/llvm/prebuilt/$host_tag"
+    if [[ -d "$candidate_toolchain" ]]; then
+      printf '%s\n' "$candidate_toolchain"
+      return 0
+    fi
+  done
+
+  echo "Error: NDK toolchain not found for host $host_os/$host_arch." >&2
+  echo "Checked: ${ndk_candidates[*]:-none}" >&2
+  return 1
+}
 
 # Читает package name из pubspec.yaml
 get_dart_package_name() {
