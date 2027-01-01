@@ -33,7 +33,7 @@ git checkout version-3.53.4
 rm -rf .git
 cd ..
 git add external
-git commit -m "Initial commit"
+git commit -m "Version updated"
 ```
 
 ## Сборка
